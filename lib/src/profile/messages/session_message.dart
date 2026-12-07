@@ -847,6 +847,12 @@ class SessionMessage extends DataMessage {
                               SessionMaxCoreTemperatureField.ID)
                           ?.size ??
                       0,
+                  growable: definitionMessage == null),
+              SessionWorkoutRpeField(
+                  size: definitionMessage
+                          ?.getFieldDefinition(SessionWorkoutRpeField.ID)
+                          ?.size ??
+                      0,
                   growable: definitionMessage == null)
             ]);
 
@@ -4501,6 +4507,34 @@ class SessionMessage extends DataMessage {
       throw FieldNotDefinedError(field!.name);
     }
   }
+
+  /// Returns the value of the workoutRpe field: the athlete's rating of perceived exertion
+  /// times 10 (10 = RPE 1, 100 = RPE 10). Returns null if the field is not defined in the message.
+  int? get workoutRpe {
+    final field = getField(SessionWorkoutRpeField.ID);
+    if (field != null && field.isValid()) {
+      var subField = field.getValidSubField(fields);
+      return field.getValue(subField: subField);
+    } else {
+      return null;
+    }
+  }
+
+  /// Sets the workoutRpe field with [value]. Throws [FieldNotDefinedError] if the field is not defined in the message.
+  set workoutRpe(int? value) {
+    final field = getField(SessionWorkoutRpeField.ID);
+
+    if (field != null) {
+      if (value == null) {
+        field.clear();
+      } else {
+        var subField = field.getValidSubField(fields);
+        field.setValue(0, value, subField);
+      }
+    } else {
+      throw FieldNotDefinedError(field!.name);
+    }
+  }
 }
 
 class SessionEventField extends Field {
@@ -6681,4 +6715,19 @@ class SessionMaxCoreTemperatureField extends Field {
             subFields: []);
 
   static const ID = 210;
+}
+
+class SessionWorkoutRpeField extends Field {
+  SessionWorkoutRpeField({int size = 0, bool growable = true})
+      : super(
+            name: 'workout_rpe',
+            id: ID,
+            type: BaseType.UINT8,
+            offset: 0,
+            scale: 1,
+            size: size,
+            growable: growable,
+            subFields: []);
+
+  static const ID = 193;
 }
